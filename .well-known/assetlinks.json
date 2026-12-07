@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "ci.bosserdur.app",
+        "sha256_cert_fingerprints": ["3D:18:69:68:EE:1C:5F:47:6A:FD:19:A6:CC:7D:66:9C:BC:AE:4C:2F:D0:EC:CC:54:8F:EF:49:96:F8:0C:A6:E1"]
+      }
+    }]

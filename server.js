@@ -23,12 +23,22 @@ app.use("/api/", rateLimit({
   message: { error: { message: "Trop de demandes. Réessaie plus tard." } }
 }));
 
-app.get("/manifest.json", (_, res) => { res.sendFile(path.join(__dirname, "manifest.json")); });
-app.get("/icon.png", (_, res) => { res.sendFile(path.join(__dirname, "icon.png")); });
+app.get("/manifest.json", (_, res) => {
+  res.sendFile(path.join(__dirname, "manifest.json"));
+});
+
+app.get("/icon.png", (_, res) => {
+  res.sendFile(path.join(__dirname, "icon.png"));
+});
+
+app.get("/.well-known/assetlinks.json", (_, res) => {
+  res.type("application/json");
+  res.sendFile(path.join(__dirname, ".well-known", "assetlinks.json"));
+});
+
 app.get("/", (_, res) => {
   res.sendFile(path.join(__dirname, "bosser-dur.html"));
 });
-
 app.get("/health", (_, res) => {
   res.json({ status: "ok", app: "BOSSER DUR" });
 });
