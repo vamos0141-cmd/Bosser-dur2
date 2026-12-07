@@ -1,8 +1,6 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3507301373637088"
-crossorigin="anonymous"></script>
 <meta charset="utf-8">
 <link rel="manifest" href="/manifest.json">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -101,8 +99,6 @@ const $ = id => document.getElementById(id);
 const NIVEAUX = ["6e","5e","4e","3e","2nde","1ère","Tle"];
 const MATIERES = ["Mathématiques","Français","Physique-Chimie","SVT","Histoire-Géographie","Anglais","Philosophie"];
 const API_URL = "/api/ia"; // en ligne : l’adresse de ton serveur
-// Pubs web (Google AdSense) : remplis ces deux champs quand ton compte est validé
-const ADSENSE_CLIENT = "ca-pub-3507301373637088 ", ADSENSE_SLOT = "9619528543 "; //
 let maxPhotos = 4, photos = [], devoir = null;
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -222,7 +218,7 @@ Réponds uniquement avec un objet JSON : {"titre":"...","resume":"résumé de la
     const c = el("div", "card");
     const ta = el("textarea"); ta.id = "r" + i; ta.placeholder = "Ta réponse"; ta.setAttribute("aria-label", "Réponse à l’exercice " + (i + 1));
     c.append(el("h2", null, "Exercice " + (i + 1) + " (" + x.points + " pts)"), el("p", null, x.enonce), ta);
-    l.append(c, emplacementPub());
+l.append(c);
   });
   ecran(2);
 }
