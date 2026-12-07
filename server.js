@@ -23,6 +23,7 @@ app.use("/api/", rateLimit({
   message: { error: { message: "Trop de demandes. Réessaie plus tard." } }
 }));
 
+app.get("/manifest.json", (_, res) => { res.sendFile(path.join(__dirname, "manifest.json")); });
 app.get("/", (_, res) => {
   res.sendFile(path.join(__dirname, "bosser-dur.html"));
 });

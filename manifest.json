@@ -1,0 +1,22 @@
+{
+  "background_color": "#1565c0",
+  "dir": "auto",
+  "display": "standalone",
+  "name": "Bosser dur",
+  "orientation": "portrait",
+  "scope": "/",
+  "short_name": "bosser dur",
+  "start_url": "/",
+  "theme_color": "#1565c0",
+  "description": "Application éducative pour élève en CIV",
+  "id": "/bosser-dur",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
