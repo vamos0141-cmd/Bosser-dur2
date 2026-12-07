@@ -79,30 +79,49 @@ app.post("/api/ia", async (req, res) => {
   }
 
   try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": KEY
-        },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: String(system || "") }]
-          },
-          contents: [{ role: "user", parts }],
-          generationConfig: {
-            temperature: 0.2,
-            maxOutputTokens: 3000,
-            responseMimeType: "application/json"
-          }
-        }),
-        signal: AbortSignal.timeout(90000)
-      }
-    );
+    let response;
+    let data;
 
-    const data = await response.json();
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": KEY
+            },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: String(system || "") }]
+              },
+              contents: [{ role: "user", parts }],
+              generationConfig: {
+                temperature: 0.2,
+                maxOutputTokens: 3000,
+                responseMimeType: "application/json"
+              }
+            }),
+            signal: AbortSignal.timeout(90000)
+          }
+        );
+
+        data = await response.json();
+
+        if (response.ok) break;
+
+        if (![429, 500, 502, 503, 504].includes(response.status)) break;
+
+      } catch (error) {
+        if (attempt === 3) throw error;
+      }
+
+      if (attempt < 3) {
+        console.log(`Nouvelle tentative Gemini : ${attempt + 1}/3`);
+        await new Promise(resolve => setTimeout(resolve, attempt * 2000));
+      }
+    }
 
     if (!response.ok) {
       console.error("Erreur Gemini :", response.status);
