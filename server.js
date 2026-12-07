@@ -33,9 +33,8 @@ app.get("/icon.png", (_, res) => {
 
 app.get("/.well-known/assetlinks.json", (_, res) => {
   res.type("application/json");
-  res.sendFile(path.join(__dirname, ".well-known", "assetlinks.json"));
+res.sendFile(path.join(__dirname, ".well-known", "assetlinks.json"), { dotfiles: "allow" });
 });
-
 app.get("/", (_, res) => {
   res.sendFile(path.join(__dirname, "bosser-dur.html"));
 });
