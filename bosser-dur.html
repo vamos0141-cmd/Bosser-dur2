@@ -176,17 +176,9 @@ function dessinerPhotos() {
 // Appareil photo intégré à la page (ouvre la caméra directement)
 let flux = null;
 function fermerCam() { flux?.getTracks().forEach(t => t.stop()); flux = null; $("vid").srcObject = null; $("camov").classList.add("hide"); }
-$("camBtn").onclick = async () => {
+$("camBtn").onclick = () => {
   $("e1").textContent = "";
-  if (!navigator.mediaDevices?.getUserMedia) return $("cam").click();
-  try {
-    flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 } }, audio: false });
-    $("vid").srcObject = flux;
-    $("camov").classList.remove("hide");
-  } catch (e) {
-    flux = null;
-    $("e1").textContent = "L’appareil photo est bloqué ici. Touche « Choisir dans la galerie » puis choisis Appareil photo.";
-  }
+  $("cam").click();
 };
 $("annuler").onclick = fermerCam;
 $("shot").onclick = () => {
