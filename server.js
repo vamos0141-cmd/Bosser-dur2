@@ -24,6 +24,7 @@ app.use("/api/", rateLimit({
 }));
 
 app.get("/manifest.json", (_, res) => { res.sendFile(path.join(__dirname, "manifest.json")); });
+app.get("/icon.png", (_, res) => { res.sendFile(path.join(__dirname, "icon.png")); });
 app.get("/", (_, res) => {
   res.sendFile(path.join(__dirname, "bosser-dur.html"));
 });
