@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bosser dur</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbfaf5;--line:#c9d8ee;--ink:#1d2f6f;--margin:#d9534f;--ok:#1f7a4d;--bad:#b3261e;--text:#1b1b1f;--card:#fff;--soft:#eef2fb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#14182b;--line:#252f55;--ink:#b9c8ff;--margin:#ff8a80;--ok:#6fd3a0;--bad:#ff9a92;--text:#e8e8ee;--card:#1c2140;--soft:#232a4d}}
+:root[data-theme="dark"]{--paper:#14182b;--line:#252f55;--ink:#b9c8ff;--margin:#ff8a80;--ok:#6fd3a0;--bad:#ff9a92;--text:#e8e8ee;--card:#1c2140;--soft:#232a4d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font:17px/1.55 "Source Serif 4",Georgia,serif;background-color:var(--paper);
+background-image:linear-gradient(90deg,transparent 27px,var(--margin) 27px,var(--margin) 29px,transparent 29px),repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px)}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px 44px}
+h1,h2,button,label,.btn{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif}
+h1{font-size:2.4rem;line-height:1;margin:8px 0 4px;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.2rem;margin:0 0 10px;color:var(--ink)}
+.sub{margin:0 0 20px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:16px;margin-bottom:16px}
+label.f{display:block;font-weight:500;margin:12px 0 4px}
+select,textarea{width:100%;font:inherit;padding:10px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--text)}
+textarea{min-height:90px;resize:vertical}
+button,.btn{display:block;text-align:center;font-size:1rem;font-weight:800;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:12px 16px;border-radius:8px;width:100%;margin-top:12px;cursor:pointer}
+.alt{background:transparent;color:var(--ink)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--margin);outline-offset:2px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.thumb{position:relative;width:84px;height:84px}
+.thumb img{width:100%;height:100%;object-fit:cover;border-radius:8px;border:2px solid var(--line)}
+.thumb button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;padding:0;margin:0;border-radius:50%;line-height:1}
+.note{font-size:.9rem;color:var(--ink);margin:6px 0 0}
+.err{color:var(--bad);font-weight:600;margin:10px 0 0}
+.score{font:800 3.4rem/1 "Bricolage Grotesque",sans-serif;color:var(--ink)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.fb{background:var(--soft);border-radius:8px;padding:10px;margin-top:8px;font-size:.95rem}
+.hist{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.pub{margin:0 0 16px;padding:14px;border:2px dashed var(--line);border-radius:10px;text-align:center;font-size:.85rem;color:var(--ink);min-height:90px;display:flex;flex-direction:column;justify-content:center}
+.hide{display:none!important}
+.spin{display:inline-block;width:14px;height:14px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Bosser dur</h1>
+  <p class="sub">Photographie ton cours, fais les exercices, vois ta note.</p>
+
+  <section id="s1">
+    <div class="card">
+      <h2>Ton cours</h2>
+      <label class="f" for="niveau">Classe</label><select id="niveau"></select>
+      <label class="f" for="matiere">Matière</label><select id="matiere"></select>
+      <div class="row">
+        <button type="button" id="camBtn">Prendre une photo</button>
+        <label class="btn alt" for="gal">Choisir dans la galerie</label>
+      </div>
+      <input id="cam" type="file" accept="image/*" capture="environment">
+      <input id="gal" type="file" accept="image/*" multiple>
+      <div id="thumbs" class="thumbs"></div>
+      <p id="pnote" class="note">Ajoute 1 à 4 photos de ta leçon.</p>
+      <button id="go">Créer mes exercices</button>
+      <p id="e1" class="err" role="alert"></p>
+    </div>
+    <div id="histbox" class="card hide"><h2>Mes derniers résultats</h2><div id="hist"></div></div>
+  </section>
+
+  <section id="s2" class="hide">
+    <div class="card"><h2 id="titre"></h2><p id="resume" class="note"></p></div>
+    <div id="liste"></div>
+    <button id="envoyer">Envoyer mes réponses</button>
+    <p id="e2" class="err" role="alert"></p>
+  </section>
+
+  <section id="s3" class="hide">
+    <div class="card"><div class="score"><span id="note"></span>/20</div><p id="appr"></p></div>
+    <div id="corr"></div>
+    <button id="encore">Nouveaux exercices sur ce cours</button>
+    <button id="refaire" class="alt">Changer de cours</button>
+  </section>
+</main>
+
+<div id="camov" class="hide" style="position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column" role="dialog" aria-label="Appareil photo">
+  <video id="vid" playsinline autoplay muted style="flex:1;min-height:0;width:100%;object-fit:cover"></video>
+  <div class="row" style="padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));background:#000">
+    <button type="button" id="annuler" class="alt" style="color:#fff;border-color:#fff;margin:0">Annuler</button>
+    <button type="button" id="shot" style="background:#fff;color:#000;border-color:#fff;margin:0">Prendre la photo</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const NIVEAUX = ["6e","5e","4e","3e","2nde","1ère","Tle"];
+const MATIERES = ["Mathématiques","Français","Physique-Chimie","SVT","Histoire-Géographie","Anglais","Philosophie"];
+const API_URL = "/api/ia"; // en ligne : l’adresse de ton serveur
+// Pubs web (Google AdSense) : remplis ces deux champs quand ton compte est validé
+const ADSENSE_CLIENT = "", ADSENSE_SLOT = ""; // ex. "ca-pub-1234567890123456", "1234567890"
+let maxPhotos = 4, photos = [], devoir = null;
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+NIVEAUX.forEach(n => $("niveau").add(new Option(n, n)));
+MATIERES.forEach(m => $("matiere").add(new Option(m, m)));
+
+function blobB64(b) { return new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.onerror = () => ko(new Error("Photo illisible")); r.readAsDataURL(b); }); }
+// Appel à TON serveur : la clé API n’est jamais dans cette page
+async function ia(texte, blobs = []) {
+  const content = [];
+  for (const b of blobs) content.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: await blobB64(b) } });
+  content.push({ type: "text", text: texte });
+  const r = await fetch(API_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ system: "Tu réponds uniquement par du JSON valide, sans texte autour.", content }) });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error?.message || d.error || "Erreur du serveur");
+  return JSON.parse(d.content.map(b => b.text || "").join("").replace(/```json|```/g, "").trim());
+}
+
+// Emplacement publicitaire : à remplacer par le code AdSense (web) ou AdMob (application) dans la version hébergée
+function emplacementPub() {
+  const d = el("div", "pub");
+  if (ADSENSE_CLIENT && ADSENSE_SLOT) {
+    if (!document.getElementById("adsjs")) { const sc = document.createElement("script"); sc.id = "adsjs"; sc.async = true; sc.crossOrigin = "anonymous"; sc.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADSENSE_CLIENT; document.head.append(sc); }
+    const ins = document.createElement("ins"); ins.className = "adsbygoogle"; ins.style.display = "block";
+    ins.dataset.adClient = ADSENSE_CLIENT; ins.dataset.adSlot = ADSENSE_SLOT; ins.dataset.adFormat = "auto"; ins.dataset.fullWidthResponsive = "true";
+    d.append(ins);
+    setTimeout(() => { try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {} }, 0);
+    return d;
+  }
+  d.append(el("strong", null, "Publicité"), el("span", null, "Espace réservé"));
+  return d;
+}
+function lireHistorique() { try { return JSON.parse(localStorage.getItem("bd_hist") || "[]"); } catch (e) { return []; } }
+function ecrireHistorique(item) { try { localStorage.setItem("bd_hist", JSON.stringify([item, ...lireHistorique()].slice(0, 10))); } catch (e) {} }
+function afficherHistorique() {
+  const h = lireHistorique(), box = $("hist");
+  box.replaceChildren();
+  h.forEach(x => { const r = el("div", "hist"); r.append(el("span", null, x.date + " · " + x.matiere + " (" + x.niveau + ")"), el("strong", null, x.note + "/20")); box.append(r); });
+  $("histbox").classList.toggle("hide", !h.length);
+}
+afficherHistorique();
+
+// Photos : réduction à 1600 px max
+function compresser(file) {
+  return new Promise((ok, ko) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => { URL.revokeObjectURL(url); b ? ok({ blob: b, url: URL.createObjectURL(b) }) : ko(new Error("Photo illisible")); }, "image/jpeg", 0.82);
+    };
+    img.onerror = () => ko(new Error("Photo illisible"));
+    img.src = url;
+  });
+}
+async function ajouter(files) {
+  $("e1").textContent = "";
+  for (const f of files) {
+    if (photos.length >= maxPhotos) { $("e1").textContent = "Maximum " + maxPhotos + " photos."; break; }
+    try { photos.push(await compresser(f)); } catch (e) { $("e1").textContent = e.message; }
+  }
+  dessinerPhotos();
+}
+function dessinerPhotos() {
+  const t = $("thumbs"); t.replaceChildren();
+  photos.forEach((p, i) => {
+    const d = el("div", "thumb"), im = el("img"), b = el("button", null, "×");
+    im.src = p.url; im.alt = "Photo " + (i + 1); b.type = "button"; b.setAttribute("aria-label", "Retirer la photo " + (i + 1));
+    b.onclick = () => { photos.splice(i, 1); dessinerPhotos(); };
+    d.append(im, b); t.append(d);
+  });
+  $("pnote").textContent = photos.length ? photos.length + " photo(s) ajoutée(s)." : "Ajoute 1 à " + maxPhotos + " photos de ta leçon.";
+}
+// Appareil photo intégré à la page (ouvre la caméra directement)
+let flux = null;
+function fermerCam() { flux?.getTracks().forEach(t => t.stop()); flux = null; $("vid").srcObject = null; $("camov").classList.add("hide"); }
+$("camBtn").onclick = async () => {
+  $("e1").textContent = "";
+  if (!navigator.mediaDevices?.getUserMedia) return $("cam").click();
+  try {
+    flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 } }, audio: false });
+    $("vid").srcObject = flux;
+    $("camov").classList.remove("hide");
+  } catch (e) {
+    flux = null;
+    $("e1").textContent = "L’appareil photo est bloqué ici. Touche « Choisir dans la galerie » puis choisis Appareil photo.";
+  }
+};
+$("annuler").onclick = fermerCam;
+$("shot").onclick = () => {
+  const v = $("vid"), c = document.createElement("canvas");
+  if (!v.videoWidth) return;
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext("2d").drawImage(v, 0, 0);
+  c.toBlob(b => { if (b) ajouter([new File([b], "photo.jpg", { type: "image/jpeg" })]); fermerCam(); }, "image/jpeg", 0.9);
+};
+["cam", "gal"].forEach(id => $(id).addEventListener("change", e => { ajouter([...e.target.files]); e.target.value = ""; }));
+
+function messageErreur(e) {
+  if (e?.code === "not_granted") return "Autorise l’accès à Claude pour utiliser l’application.";
+  if (e?.code === "rate_limited") return "Trop de demandes. Attends une minute puis réessaie.";
+  return e?.message || "Une erreur est survenue. Réessaie.";
+}
+function occupe(btn, on, texte) { btn.disabled = on; btn.replaceChildren(); if (on) btn.append(el("span", "spin")); btn.append(document.createTextNode(texte)); }
+function ecran(n) { ["s1", "s2", "s3"].forEach(s => $(s).classList.toggle("hide", s !== "s" + n)); window.scrollTo(0, 0); }
+
+async function creerExercices() {
+  const niveau = $("niveau").value, matiere = $("matiere").value;
+  const consigne = `Tu es un professeur du système éducatif ivoirien (programme officiel de Côte d’Ivoire). Les images jointes sont la leçon de ${matiere}, classe de ${niveau}. Lis-la, puis crée 5 exercices de difficulté progressive, adaptés à ce niveau, uniquement sur cette leçon, en français clair. Le total des points fait 20.
+Réponds uniquement avec un objet JSON : {"titre":"...","resume":"résumé de la leçon en 2 phrases","exercices":[{"enonce":"...","points":4}]}`;
+  devoir = await ia(consigne, photos.map(p => p.blob));
+  devoir.niveau = niveau; devoir.matiere = matiere;
+  $("titre").textContent = devoir.titre; $("resume").textContent = devoir.resume;
+  const l = $("liste"); l.replaceChildren();
+  devoir.exercices.forEach((x, i) => {
+    const c = el("div", "card");
+    const ta = el("textarea"); ta.id = "r" + i; ta.placeholder = "Ta réponse"; ta.setAttribute("aria-label", "Réponse à l’exercice " + (i + 1));
+    c.append(el("h2", null, "Exercice " + (i + 1) + " (" + x.points + " pts)"), el("p", null, x.enonce), ta);
+    l.append(c, emplacementPub());
+  });
+  ecran(2);
+}
+
+$("go").onclick = async () => {
+  $("e1").textContent = "";
+  if (!photos.length) return void ($("e1").textContent = "Ajoute d’abord une photo de ta leçon.");
+  occupe($("go"), true, "Lecture du cours…");
+  try { await creerExercices(); } catch (e) { $("e1").textContent = messageErreur(e); }
+  occupe($("go"), false, "Créer mes exercices");
+};
+
+$("envoyer").onclick = async () => {
+  $("e2").textContent = "";
+  occupe($("envoyer"), true, "Correction en cours…");
+  try {
+    const copie = devoir.exercices.map((x, i) => ({ numero: i + 1, enonce: x.enonce, points: x.points, reponse_eleve: $("r" + i).value.trim() || "(vide)" }));
+    const consigne = `Tu es un professeur ivoirien bienveillant et rigoureux. Classe : ${devoir.niveau}. Matière : ${devoir.matiere}. Leçon : ${devoir.resume}
+Voici les exercices et les réponses de l’élève : ${JSON.stringify(copie)}
+Corrige en français simple. Une réponse vide vaut 0. Réponds uniquement avec un objet JSON :
+{"note":nombre sur 20,"appreciation":"1 à 2 phrases d’encouragement et un conseil","corrections":[{"numero":1,"points_obtenus":0,"juste":true,"commentaire":"...","solution":"..."}]}`;
+    const r = await ia(consigne);
+    afficherResultat(r);
+  } catch (e) { $("e2").textContent = messageErreur(e); }
+  occupe($("envoyer"), false, "Envoyer mes réponses");
+};
+
+function afficherResultat(r) {
+  $("note").textContent = r.note; $("appr").textContent = r.appreciation;
+  const box = $("corr"); box.replaceChildren();
+  r.corrections.forEach(c => {
+    const d = el("div", "card"), fb = el("div", "fb"), s = el("strong", null, "Solution : ");
+    fb.append(s, document.createTextNode(c.solution));
+    d.append(el("h2", c.juste ? "ok" : "bad", "Exercice " + c.numero + " : " + c.points_obtenus + " pts " + (c.juste ? "✓" : "✗")), el("p", null, c.commentaire), fb);
+    box.append(d);
+  });
+  ecriture();
+  function ecriture() { ecrireHistorique({ date: new Date().toLocaleDateString("fr-FR"), matiere: devoir.matiere, niveau: devoir.niveau, note: r.note }); }
+  ecran(3);
+}
+
+$("encore").onclick = async () => {
+  occupe($("encore"), true, "Création…");
+  try { await creerExercices(); } catch (e) { $("appr").textContent = messageErreur(e); }
+  occupe($("encore"), false, "Nouveaux exercices sur ce cours");
+};
+$("refaire").onclick = () => { photos = []; devoir = null; dessinerPhotos(); afficherHistorique(); ecran(1); };
+</script>
+</body>
+</html>
